@@ -47,7 +47,7 @@ export function PortalChrome({ children }: { children: ReactNode }) {
     <div className="fresh-nav-divider" />
     {manifest.categories.map(category => {
       const Icon = categoryIcons[category.slug] ?? Gamepad2;
-      return <Link key={category.slug} to="/category/$slug" params={{ slug: category.slug }} search={{ q: "" }} className={`portal-nav-link${location.pathname === `/category/${category.slug}` ? " is-active" : ""}`}><Icon size={24} /><span>{category.name}</span></Link>;
+      return <Link key={category.slug} to="/category/$slug" params={{ slug: category.slug }} search={{ q: "" }} className={`portal-nav-link${location.pathname === `/category/${category.slug}` ? " is-active" : ""}`}><Icon size={24} /><span>{category.name}</span><small className="fresh-category-count" aria-label={`${category.count.toLocaleString("en-US")} games`}>{category.count.toLocaleString("en-US")}</small></Link>;
     })}
   </nav>;
 

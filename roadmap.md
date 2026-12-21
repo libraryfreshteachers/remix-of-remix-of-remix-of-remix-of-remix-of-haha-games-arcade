@@ -36,3 +36,8 @@
 - [x] Allow only exact MacVG game URLs while retaining popup and external-navigation restrictions.
 - [x] Pass 12 tests and browser checks for search, card navigation, A Dark Room interaction on desktop/phone-sized screens, and replay without external windows.
 - [ ] Full MacVG playback/device certification remains unavailable: Retro Bowl canvas and Fancy Pants Ruffle rendered, but gameplay was not certified; phone layout within third-party games varies. Individual redistribution licenses were not established, so game files remain on their original host.
+
+# Catalog browsing adjustments
+- [ ] Show category totals in navigation, carousel headings, and category pages while keeping the current design.
+- [ ] Automatically extend homepage discovery, category grids, and search results with bounded rendering and retry handling.
+- [ ] Show full thumbnail artwork and check desktop/phone browsing, loading, and card navigation.

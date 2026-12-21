@@ -30,8 +30,8 @@ export function GameCarousel({ title, items, category, multirow = false }: { tit
     if (rail) rail.scrollBy({ left: direction * rail.clientWidth * 0.85, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
   return <section className="fresh-carousel" aria-label={title}>
-    <div className="fresh-section-heading"><h2>{title}</h2><div className="fresh-carousel-controls">
-      {category && <Link className="fresh-see-all" to="/category/$slug" params={{ slug: category.slug }} search={{ q: "" }}>See all <ChevronRight size={14} /></Link>}
+    <div className="fresh-section-heading"><h2>{title}{category && <small className="fresh-heading-count">{category.count.toLocaleString("en-US")} games</small>}</h2><div className="fresh-carousel-controls">
+      {category && <Link className="fresh-see-all" to="/category/$slug" params={{ slug: category.slug }} search={{ q: "" }}>See all {category.count.toLocaleString("en-US")} <ChevronRight size={14} /></Link>}
       <button type="button" className="fresh-arrow" aria-label={`Previous ${title}`} onClick={() => scroll(-1)} disabled={start}><ChevronLeft size={18} /></button>
       <button type="button" className="fresh-arrow" aria-label={`Next ${title}`} onClick={() => scroll(1)} disabled={end}><ChevronRight size={18} /></button>
     </div></div>
@@ -56,7 +56,7 @@ export function CategoryCarousel({ category }: { category: CatalogCategory }) {
   const { data, isError, refetch } = useQuery({ ...catalogPageQueryOptions(category.collection, 1), enabled: visible });
   return <section ref={ref} className="fresh-deferred-section" aria-label={`${category.name} collection`}>
     {data ? <GameCarousel title={`${category.name} games`} items={data.items.slice(0, 18)} category={category} /> : <>
-      <div className="fresh-section-heading"><h2>{category.name} games</h2><Link className="fresh-see-all" to="/category/$slug" params={{ slug: category.slug }} search={{ q: "" }}>See all <ChevronRight size={14} /></Link></div>
+      <div className="fresh-section-heading"><h2>{category.name} games<small className="fresh-heading-count">{category.count.toLocaleString("en-US")} games</small></h2><Link className="fresh-see-all" to="/category/$slug" params={{ slug: category.slug }} search={{ q: "" }}>See all {category.count.toLocaleString("en-US")} <ChevronRight size={14} /></Link></div>
       {isError ? <button className="portal-retry" onClick={() => void refetch()}>Retry {category.name} games</button> : <div className="fresh-skeleton-rail" aria-label={`Loading ${category.name} games`}>{Array.from({ length: 6 }, (_, index) => <div key={index} />)}</div>}
     </>}
   </section>;

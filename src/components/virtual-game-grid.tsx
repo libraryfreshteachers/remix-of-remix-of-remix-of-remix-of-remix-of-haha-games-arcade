@@ -28,6 +28,7 @@ export function VirtualGameGrid(props: VirtualGameGridProps) {
 
 function WindowedGameGrid({ items, hasMore, loadingMore, onLoadMore }: VirtualGameGridProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(6);
   const [rowHeight, setRowHeight] = useState(280);
   const [scrollMargin, setScrollMargin] = useState(0);
@@ -37,10 +38,10 @@ function WindowedGameGrid({ items, hasMore, loadingMore, onLoadMore }: VirtualGa
     if (!element) return;
     const width = element.clientWidth;
     const nextColumns = width < 520 ? 2 : width < 760 ? 3 : width < 1050 ? 4 : width < 1350 ? 5 : 6;
-    const gap = nextColumns === 2 ? 14 : 20;
+    const gap = 8;
     const cardWidth = Math.max(120, (width - gap * (nextColumns - 1)) / nextColumns);
     setColumns(nextColumns);
-    setRowHeight(cardWidth * 0.6 + gap);
+    setRowHeight(cardWidth * 0.75 + gap);
     setScrollMargin(element.getBoundingClientRect().top + window.scrollY);
   }, []);
 
@@ -75,14 +76,26 @@ function WindowedGameGrid({ items, hasMore, loadingMore, onLoadMore }: VirtualGa
     if (lastRow && lastRow.index >= rowCount - 3 && hasMore && !loadingMore) onLoadMore();
   }, [hasMore, loadingMore, onLoadMore, rowCount, virtualRows]);
 
+  useEffect(() => {
+    const element = sentinelRef.current;
+    if (!element || !hasMore || loadingMore) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) onLoadMore();
+    }, { rootMargin: "600px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, onLoadMore]);
+
   if (items.length === 0) return null;
 
   return (
-    <div
+    <><div
       ref={listRef}
       className="portal-virtual-list"
       style={{ height: virtualizer.getTotalSize() }}
       aria-label="Games"
+      data-testid="catalog-grid"
+      data-loaded-count={items.length}
     >
       {virtualRows.map((virtualRow) => {
         const start = virtualRow.index * columns;
@@ -104,6 +117,6 @@ function WindowedGameGrid({ items, hasMore, loadingMore, onLoadMore }: VirtualGa
           </div>
         );
       })}
-    </div>
+    </div><div ref={sentinelRef} className="portal-scroll-sentinel" aria-hidden="true" /></>
   );
 }

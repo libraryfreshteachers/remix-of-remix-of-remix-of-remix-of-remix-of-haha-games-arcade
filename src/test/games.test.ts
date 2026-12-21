@@ -29,6 +29,12 @@ describe("in-site game sources", () => {
         count++;
       }
     }
-    expect(count).toBe(39146);
+    expect(count).toBe(39596);
+  });
+  it("allows only exact MacVG game directories, not other GitHub pages or redirects", () => {
+    expect(canEmbedGame({ provider: "MacVG", embedUrl: "https://macvg-games.github.io/driving-games/retro-bowl/" })).toBe(true);
+    for (const embedUrl of ["https://macvg-games.github.io/", "https://macvg-games.github.io/macvg/cloaker.js", "https://macvg-games.github.io.evil.test/action-games/test/", "http://macvg-games.github.io/action-games/test/", "https://macvg-games.github.io/action-games/test/?redirect=1", "https://other.github.io/action-games/test/", "https://user:pass@macvg-games.github.io/action-games/test/"]) {
+      expect(canEmbedGame({ provider: "MacVG", embedUrl })).toBe(false);
+    }
   });
 });

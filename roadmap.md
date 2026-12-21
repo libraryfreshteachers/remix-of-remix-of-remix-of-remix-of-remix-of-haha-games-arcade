@@ -30,3 +30,9 @@
 - [ ] Restore the captured header, expandable navigation, featured mosaic, category carousels, tags, guide, and footer with Fresh Games branding.
 - [ ] Keep the JSON catalog, deferred category loading, full-catalog search, and existing iframe player unchanged in behavior.
 - [ ] Check desktop and phone layouts, menus, search, carousel controls, category navigation, and player navigation.
+
+# MacVG integration
+- [x] Import all 450 current MacVG entries into browse, search, and detail shards without changing the layout or existing game addresses (39,596 total).
+- [x] Allow only exact MacVG game URLs while retaining popup and external-navigation restrictions.
+- [x] Pass 12 tests and browser checks for search, card navigation, A Dark Room interaction on desktop/phone-sized screens, and replay without external windows.
+- [ ] Full MacVG playback/device certification remains unavailable: Retro Bowl canvas and Fancy Pants Ruffle rendered, but gameplay was not certified; phone layout within third-party games varies. Individual redistribution licenses were not established, so game files remain on their original host.

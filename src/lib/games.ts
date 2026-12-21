@@ -1,4 +1,4 @@
-export type GameProvider = "GameDistribution" | "Playgama" | "GameMonetize";
+export type GameProvider = "GameDistribution" | "Playgama" | "GameMonetize" | "MacVG";
 
 export type Game = {
   slug: string;

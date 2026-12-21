@@ -3,6 +3,7 @@ import path from "node:path";
 
 import type { Game } from "../src/lib/games";
 import { canEmbedGame } from "../src/lib/game-embed";
+import { normalizeMacVGEntry, type MacVGEntry } from "../src/lib/macvg-catalog";
 import {
   CATALOG_PAGE_SIZE,
   categoryCollection,
@@ -179,7 +180,31 @@ for (let page = 1; page <= MAX_FEED_PAGES && !reachedFeedEnd; page += 1) {
   reachedFeedEnd = entries.length < FEED_PAGE_SIZE || newOnPage === 0;
 }
 
-const allGames = [...games.values()];
+// Fetch before replacing outputs: an unavailable source must not destroy the saved catalog.
+const macvgResponse = await fetch("https://raw.githubusercontent.com/Mac-Web/macvg-v2/main/public/games.json", {
+  signal: AbortSignal.timeout(60_000),
+});
+if (!macvgResponse.ok) throw new Error(`MacVG feed returned ${macvgResponse.status}`);
+const macvgFeed = await macvgResponse.json() as { games: MacVGEntry[] };
+if (!Array.isArray(macvgFeed.games) || macvgFeed.games.length === 0) throw new Error("MacVG feed is empty or invalid");
+const existingEmbeds = new Set([...games.values()].map((game) => game.embedUrl));
+const macvgGames: Game[] = [];
+for (const entry of macvgFeed.games) {
+  const game = normalizeMacVGEntry(entry);
+  if (!game || existingEmbeds.has(game.embedUrl)) continue;
+  // Keep existing game addresses intact when two providers use the same title.
+  let slug = games.has(game.slug) ? `${game.slug}-macvg` : game.slug;
+  if (games.has(slug)) slug = `${slug}-${entry.id}`;
+  if (games.has(slug)) continue;
+  const imported = { ...game, slug };
+  games.set(slug, imported);
+  macvgGames.push(imported);
+  existingEmbeds.add(game.embedUrl);
+}
+// New additions are discoverable immediately, without changing the page layout.
+const macvgSlugs = new Set(macvgGames.map((game) => game.slug));
+const allGames = [...macvgGames, ...[...games.values()].filter((game) => !macvgSlugs.has(game.slug))];
+console.log(`MacVG imported: ${macvgGames.length} of ${macvgFeed.games.length} records`);
 if (allGames.length === 0) throw new Error("Catalog generation returned no eligible games");
 
 await rm(path.join(OUTPUT_DIRECTORY, "catalog"), { recursive: true, force: true });

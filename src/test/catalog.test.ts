@@ -29,7 +29,7 @@ describe("sharded player catalog", () => {
     const result = await readGamePage("bolt-pop-screw-puzzle");
     expect(result.game?.title).toBe("Bolt Pop! Screw Puzzle");
     expect(result.game?.embedUrl).toBe("https://html5.gamemonetize.co/kewz7xpg8t1madcp5kpei1xbxygtuu5j/");
-    expect(result.total).toBe(39146);
+    expect(result.total).toBe(39596);
     expect(calls.filter((path) => path.startsWith("/data/games/"))).toEqual(["/data/games/bo.json"]);
     expect(calls).not.toContain("/data/catalog/search-index.json");
     expect(result.related).toHaveLength(6);
@@ -41,6 +41,18 @@ describe("sharded player catalog", () => {
     const result = await readGamePage("e-life-simulator");
     expect(result.game).toBeNull();
     expect(result.related).toHaveLength(6);
+  });
+
+  it("loads an exact MacVG game from a single detail shard", async () => {
+    const calls = useCatalogFiles();
+    const index = JSON.parse(readFileSync("public/data/catalog/search-index.json", "utf8")) as string[][];
+    const match = index.find((item) => item[1] === "Retro Bowl" && item[0]?.includes("macvg"));
+    const slug = match?.[0] ?? "retro-bowl";
+    const result = await readGamePage(slug);
+    expect(result.game?.provider).toBe("MacVG");
+    expect(result.game?.embedUrl).toBe("https://macvg-games.github.io/driving-games/retro-bowl/");
+    expect(calls.filter((path) => path.startsWith("/data/games/"))).toHaveLength(1);
+    expect(calls).not.toContain("/data/catalog/search-index.json");
   });
 
   it("keeps browse pages limited to 48 summaries", () => {

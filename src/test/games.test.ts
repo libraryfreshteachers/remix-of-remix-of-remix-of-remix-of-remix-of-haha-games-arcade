@@ -1,9 +1,18 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { canEmbedGame, GAME_FRAME_SANDBOX } from "../lib/game-embed";
+import { canEmbedGame, getGameFrameUrl, GAME_FRAME_SANDBOX } from "../lib/game-embed";
 import type { Game } from "../lib/games";
 
 describe("in-site game sources", () => {
+  it("provides an eligible game's frame URL immediately without a play action", () => {
+    const embedUrl = "https://macvg-games.github.io/strategy-games/a-dark-room/";
+    expect(getGameFrameUrl({ provider: "MacVG", embedUrl })).toBe(embedUrl);
+    expect(getGameFrameUrl({ provider: "GameMonetize", embedUrl: "https://html5.gamemonetize.co/game/" })).toBe("https://html5.gamemonetize.co/game/");
+  });
+  it("does not auto-load missing or ineligible game sources", () => {
+    expect(getGameFrameUrl({ provider: "MacVG", embedUrl: null })).toBeNull();
+    expect(getGameFrameUrl({ provider: "MacVG", embedUrl: "https://example.com/game/" })).toBeNull();
+  });
   it("accepts only the selected HTTPS feed embed hosts", () => {
     expect(canEmbedGame({ provider: "GameMonetize", embedUrl: "https://html5.gamemonetize.co/game/" })).toBe(true);
     expect(canEmbedGame({ provider: "GameMonetize", embedUrl: "https://html5.gamemonetize.com/game/" })).toBe(true);

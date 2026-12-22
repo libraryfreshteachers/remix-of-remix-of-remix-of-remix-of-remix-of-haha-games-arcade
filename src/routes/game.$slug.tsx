@@ -24,7 +24,7 @@ import {
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { gamePageQueryOptions } from "../lib/catalog";
 import type { Game } from "../lib/games";
-import { canEmbedGame, GAME_FRAME_SANDBOX } from "../lib/game-embed";
+import { getGameFrameUrl, GAME_FRAME_SANDBOX } from "../lib/game-embed";
 import type { CatalogGameSummary } from "../lib/catalog-shared";
 import "../styles/pages/player.css";
 
@@ -66,32 +66,20 @@ function GameRoute() {
 function GamePage({ game, related, total }: { game: Game; related: CatalogGameSummary[]; total: number }) {
   const navigate = useNavigate();
   const playerRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  const [frameUrl, setFrameUrl] = useState<string | null>(null);
+  const frameUrl = getGameFrameUrl(game);
   const [frameLoaded, setFrameLoaded] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
   const [frameFailed, setFrameFailed] = useState(false);
 
-  useEffect(() => setReady(true), []);
-
-  const playable = canEmbedGame(game);
+  const playable = frameUrl !== null;
 
   useEffect(() => {
     if (!frameUrl || frameLoaded || frameFailed) return;
     const timeout = window.setTimeout(() => setFrameFailed(true), 30_000);
     return () => window.clearTimeout(timeout);
   }, [frameUrl, frameLoaded, frameFailed, reloadKey]);
-
-  const startGame = () => {
-    if (!playable || !game.embedUrl) return;
-    const url = new URL(game.embedUrl);
-    setFrameFailed(false);
-    setFrameLoaded(false);
-    setFrameUrl(url.toString());
-    setNotice("Game loading. Use the provider's play button if it appears.");
-  };
 
   const replay = () => {
     setFrameFailed(false);
@@ -163,19 +151,8 @@ function GamePage({ game, related, total }: { game: Game; related: CatalogGameSu
               )}
               <div className="game-player-poster-shade" />
               <div className="game-player-poster-content">
-                {playable ? (
-                  <>
-                    <button type="button" className="game-player-play" onClick={startGame} disabled={!ready}>
-                      <Gamepad2 size={24} /> {ready ? "Play game" : "Preparing player…"}
-                    </button>
-                    <p>No account needed. Provider availability varies by game.</p>
-                  </>
-                ) : (
-                  <>
-                    <h2>This game is unavailable</h2>
-                    <p>An eligible in-site source is not available for this exact title. Browse the current catalog instead.</p>
-                  </>
-                )}
+                <h2>This game is unavailable</h2>
+                <p>An eligible in-site source is not available for this exact title. Browse the current catalog instead.</p>
               </div>
             </div>
           )}

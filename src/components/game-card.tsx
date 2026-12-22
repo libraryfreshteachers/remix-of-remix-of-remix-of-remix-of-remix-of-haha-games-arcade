@@ -18,16 +18,30 @@ export function GameCard({ game, index }: { game: CatalogGameSummary; index: num
     >
       <div className="portal-game-card-image">
         {showImage ? (
-          <img
-            src={game.thumbnail ?? undefined}
-            alt={game.title}
-            width={512}
-            height={384}
-            loading={index === 0 ? "eager" : "lazy"}
-            fetchPriority={index === 0 ? "high" : "auto"}
-            decoding="async"
-            onError={() => setImageFailed(true)}
-          />
+          <>
+            <img
+              className="portal-game-card-backdrop"
+              src={game.thumbnail ?? undefined}
+              alt=""
+              aria-hidden="true"
+              width={512}
+              height={384}
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              onError={() => setImageFailed(true)}
+            />
+            <img
+              className="portal-game-card-foreground"
+              src={game.thumbnail ?? undefined}
+              alt={game.title}
+              width={512}
+              height={384}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
+              decoding="async"
+              onError={() => setImageFailed(true)}
+            />
+          </>
         ) : (
           <Gamepad2 aria-hidden="true" size={42} />
         )}

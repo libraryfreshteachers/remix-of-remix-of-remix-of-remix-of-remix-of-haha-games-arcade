@@ -55,6 +55,8 @@ html[data-theme="dark"] { --fresh-bg: #0f0a22; --fresh-surface: #191134; --fresh
 .fresh-restored .portal-game-card { position: relative; border-radius: 14px; overflow: hidden; background: var(--fresh-soft); box-shadow: none; }
 .fresh-restored .portal-game-card-image { aspect-ratio: 4 / 3; margin: 0; border-radius: 14px; box-shadow: none; }
 .fresh-restored .portal-game-card-image img { object-fit: contain; transform: none; }
+.fresh-restored .portal-game-card-image .portal-game-card-backdrop { position: absolute; inset: 0; object-fit: cover; filter: blur(16px) brightness(.7); transform: scale(1.15); }
+.fresh-restored .portal-game-card-image .portal-game-card-foreground { position: relative; z-index: 1; object-fit: contain; }
 .fresh-restored .portal-game-card:hover, .fresh-restored .portal-game-card:focus-visible { box-shadow: var(--fresh-hover); }
 .fresh-restored .portal-game-card:hover::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--fresh-purple); border-radius: 14px; pointer-events: none; }
 .fresh-card-caption { position: absolute; inset: auto 0 0; padding: 20px 10px 9px; background: linear-gradient(transparent,rgba(0,0,0,.72)); color: white; pointer-events: none; }
